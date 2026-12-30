@@ -120,8 +120,9 @@ fn live_status(calls: &[LiveCall]) -> String {
         .iter()
         .map(|call| {
             let state = match call.phase {
+                Phase::Dialing => "Calling",
                 Phase::Connected => "● Live",
-                Phase::Dialing | Phase::Ended => "Calling",
+                Phase::Ended => "Wrapping up",
             };
             format!("{state} {} {}", elapsed(call), call.who)
         })
@@ -251,7 +252,13 @@ mod tests {
         assert!(lines[0].starts_with("● LIVE 1:12  Ada · the Friday release "));
         assert!(lines[1].starts_with("  they said \"Yes, ship it.\" "));
         assert!(lines[1].ends_with(" esc hangs up"));
-        assert_eq!(live_status(std::slice::from_ref(&live)), "● Live 1:12 Ada");
+        let status = |call: &LiveCall| live_status(std::slice::from_ref(call));
+        assert_eq!(status(&live), "● Live 1:12 Ada");
+        let ended = LiveCall {
+            phase: Phase::Ended,
+            ..live.clone()
+        };
+        assert_eq!(status(&ended), "Wrapping up 1:12 Ada");
         live.background = true;
         assert!(draw(&live, 100)[1].ends_with(" /telnyx hangup"));
     }

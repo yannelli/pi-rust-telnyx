@@ -243,8 +243,9 @@ impl Screen for HomeScreen {
         }
         for call in &live {
             let state = match call.phase {
+                Phase::Dialing => paint.accent("◌ CALLING"),
                 Phase::Connected => paint.success("● LIVE"),
-                Phase::Dialing | Phase::Ended => paint.accent("◌ CALLING"),
+                Phase::Ended => paint.muted("■ WRAPPING UP"),
             };
             lines.push(format!(
                 "{state} {}  {} {}",

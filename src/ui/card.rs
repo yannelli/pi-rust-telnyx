@@ -41,7 +41,7 @@ impl Card {
         for line in &self.body {
             lines.push(format!("{} {} {}", edge("│"), fit(line, inner), edge("│")));
         }
-        let hints = truncate(&hint_bar(paint, &self.hints), inner - 2);
+        let hints = truncate(&self.hint_bar(paint, inner - 2), inner - 2);
         lines.push(if hints.is_empty() {
             edge(&format!("╰{}╯", "─".repeat(total - 2)))
         } else {
@@ -49,6 +49,21 @@ impl Card {
             format!("{}{hints}{}", edge("╰─ "), edge(&format!(" {fill}╯")))
         });
         lines
+    }
+
+    /// The hints that fit. The last one is the way out, so the ones before it go first.
+    fn hint_bar(&self, paint: &Paint, width: usize) -> String {
+        let mut hints: Vec<String> = self
+            .hints
+            .iter()
+            .map(|(key, label)| format!("{} {}", paint.accent(key), paint.dim(label)))
+            .collect();
+        let mut bar = hints.join(&paint.dim(" · "));
+        while hints.len() > 1 && visible_width(&bar) > width {
+            hints.remove(hints.len() - 2);
+            bar = hints.join(&paint.dim(" · "));
+        }
+        bar
     }
 
     fn top(&self, paint: &Paint, total: usize) -> String {
@@ -69,14 +84,6 @@ impl Card {
             edge("─╮")
         )
     }
-}
-
-fn hint_bar(paint: &Paint, hints: &[Hint]) -> String {
-    let hints: Vec<String> = hints
-        .iter()
-        .map(|(key, label)| format!("{} {}", paint.accent(key), paint.dim(label)))
-        .collect();
-    hints.join(&paint.dim(" · "))
 }
 
 pub fn ok(paint: &Paint) -> String {
@@ -161,6 +168,16 @@ mod tests {
         assert!(lines[0].starts_with("╭─ Setup ─") && lines[0].ends_with("─ 1/5 ─╮"));
         assert!(lines[1].starts_with("│ Hello ") && lines[1].ends_with(" │"));
         assert!(lines[2].starts_with("╰─ enter go · esc back ─") && lines[2].ends_with("─╯"));
+    }
+
+    #[test]
+    fn a_narrow_card_keeps_the_way_out() {
+        let card = Card {
+            hints: vec![("↑↓", "move"), ("←→", "change"), ("esc", "back")],
+            ..Card::default()
+        };
+        let output = text(&card.draw(&Paint::default(), 32));
+        assert!(output.contains("╰─ ↑↓ move · esc back ─"), "{output}");
     }
 
     #[test]
