@@ -66,6 +66,19 @@ fn shows_who_why_the_tldr_and_the_questions() {
 }
 
 #[test]
+fn text_from_the_agent_cannot_redraw_the_card() {
+    let mut fixture = fixture(false);
+    fixture.target.name = Some("Ada\x1b[1000D\x1b[2K".into());
+    fixture.brief.purpose = "a\x1b[Aprank".into();
+    fixture.brief.tldr = "first\rsecond".into();
+    let lines = fixture.card().draw(&Paint::default(), 80).join("\n");
+    for sequence in ["\x1b[1000D", "\x1b[2K", "\x1b[A", "\r"] {
+        assert!(!lines.contains(sequence), "{sequence:?}");
+    }
+    assert!(lines.contains("+1 555-987-0000"));
+}
+
+#[test]
 fn calls_on_enter_and_cancels_on_escape() {
     let fixture = fixture(false);
     let call = press(&mut fixture.card(), &key("enter"));

@@ -8,7 +8,7 @@ use super::field::TextField;
 use super::keys::{SelectKeys, pressed};
 use super::paint::{Paint, Tone};
 use super::stage::{Stage, StageEvent};
-use super::text::wrap;
+use super::text::{single_line, wrap};
 use super::{Look, is_tui};
 use crate::call::CallBrief;
 use crate::config::Contacts;
@@ -171,7 +171,7 @@ impl<'a> ConfirmCard<'a> {
             }
         }
         let card = Card {
-            title: format!("Call {}?", target.describe()),
+            title: single_line(&format!("Call {}?", target.describe())),
             right: (!target.listed).then(|| paint.warning("not in contacts")),
             body,
             hints: self.hints(),

@@ -20,12 +20,13 @@ pub fn single_line(text: &str) -> String {
     out
 }
 
-/// Wraps plain text at words. Style the lines after wrapping.
+/// Wraps plain text at words, without its control characters. Style the lines after wrapping.
 pub fn wrap(text: &str, width: usize) -> Vec<String> {
     let mut lines = Vec::new();
     for paragraph in text.split('\n') {
         let mut line = String::new();
-        for word in paragraph.split_whitespace() {
+        let words = paragraph.split(|c: char| c.is_whitespace() || c.is_control());
+        for word in words.filter(|word| !word.is_empty()) {
             if !line.is_empty() && visible_width(&line) + 1 + visible_width(word) > width {
                 lines.push(std::mem::take(&mut line));
             }
@@ -177,6 +178,7 @@ mod tests {
     fn wraps_words_to_the_width() {
         assert_eq!(wrap("one two three four", 9), ["one two", "three", "four"]);
         assert_eq!(wrap("a\n\nb", 10), ["a", "", "b"]);
+        assert_eq!(wrap("a\x1b[2Kb\tc", 10), ["a [2Kb c"]);
     }
 
     #[test]
