@@ -1,0 +1,226 @@
+{
+  "usages": [
+    [
+      "telnyx",
+      {
+        "subcommands": [
+          {
+            "name": "setup",
+            "description": "Guided setup: key, voice agent, caller ID",
+            "panel": true
+          },
+          {
+            "name": "test",
+            "description": "Call yourself now",
+            "changes": true
+          },
+          {
+            "name": "contacts",
+            "description": "Add, edit, or delete contacts",
+            "panel": true
+          },
+          {
+            "name": "history",
+            "description": "Recent calls and their transcripts",
+            "panel": true
+          },
+          {
+            "name": "voice",
+            "description": "Voice, noise cancelling, and recording",
+            "panel": true
+          },
+          {
+            "name": "model",
+            "description": "Main and backup language models",
+            "panel": true
+          },
+          {
+            "name": "incoming",
+            "description": "Limits and spam checks for people who call",
+            "panel": true
+          },
+          {
+            "name": "cost",
+            "description": "Cost per minute and reply time",
+            "panel": true
+          },
+          {
+            "name": "settings",
+            "description": "Confirmations, greetings, call length, voicemail, asking pi",
+            "panel": true
+          },
+          {
+            "name": "hangup",
+            "description": "Hang up a call in progress",
+            "changes": true
+          },
+          {
+            "name": "status",
+            "description": "Check the setup",
+            "panel": true
+          }
+        ],
+        "panel": true
+      }
+    ]
+  ],
+  "settings": [
+    {
+      "id": "settings",
+      "title": "Phone calls",
+      "description": "How pi calls. /telnyx setup fills in the voice agent and the numbers.",
+      "location": {
+        "kind": "file",
+        "path": "ext/telnyx.json"
+      },
+      "scopes": [
+        "global"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "assistantId": {
+            "type": "string",
+            "title": "Voice agent",
+            "description": "The id of the Telnyx AI Assistant.",
+            "minLength": 1,
+            "examples": [
+              "assistant-6207ab25-b185-478f-b2ef-85159e226727"
+            ]
+          },
+          "texmlAppId": {
+            "type": "string",
+            "title": "TeXML application",
+            "description": "The application of the voice agent that places calls.",
+            "minLength": 1,
+            "examples": [
+              "2468013579246801357"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^\\s*\\+[1-9][\\d\\s().-]{6,}$",
+            "examples": [
+              "+15551234567"
+            ],
+            "title": "Calls from",
+            "description": "The caller ID: a number on the TeXML application."
+          },
+          "agentName": {
+            "type": "string",
+            "title": "Voice agent's name",
+            "description": "The name the voice agent gives on calls.",
+            "minLength": 1,
+            "default": "Pi"
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "title": "First name",
+                "examples": [
+                  "Ada"
+                ]
+              },
+              "number": {
+                "type": "string",
+                "pattern": "^\\s*\\+[1-9][\\d\\s().-]{6,}$",
+                "examples": [
+                  "+15551234567"
+                ],
+                "title": "Phone number"
+              }
+            },
+            "title": "You"
+          },
+          "contacts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^\\s*\\+[1-9][\\d\\s().-]{6,}$",
+              "examples": [
+                "+15551234567"
+              ]
+            },
+            "title": "Contacts",
+            "description": "Names that pi can call without a number."
+          },
+          "confirmCalls": {
+            "type": "string",
+            "enum": [
+              "unlisted",
+              "always",
+              "never"
+            ],
+            "x-enumDescriptions": [
+              "Before a number that is not you or a contact",
+              "Before every call",
+              "Never"
+            ],
+            "title": "Ask before calling",
+            "default": "unlisted"
+          },
+          "maxMinutes": {
+            "type": "integer",
+            "title": "Longest call",
+            "description": "Minutes.",
+            "minimum": 1,
+            "maximum": 240,
+            "default": 10
+          },
+          "ringSeconds": {
+            "type": "integer",
+            "title": "Ring for",
+            "description": "Seconds before the call counts as not answered.",
+            "minimum": 5,
+            "maximum": 120,
+            "default": 30
+          },
+          "voicemail": {
+            "type": "boolean",
+            "title": "Detect voicemail",
+            "description": "Leaves a short message on answering machines.",
+            "default": true
+          },
+          "keepHistory": {
+            "type": "boolean",
+            "title": "Keep recent calls",
+            "description": "Keeps the last 50 calls and transcripts on this machine.",
+            "default": true
+          },
+          "askPi": {
+            "type": "boolean",
+            "title": "Ask pi during calls",
+            "description": "The voice agent can ask pi questions during a call.",
+            "default": false
+          },
+          "discloseAI": {
+            "type": "boolean",
+            "title": "AI disclosure",
+            "description": "The greeting says that an AI assistant calls.",
+            "default": true
+          },
+          "announceRecording": {
+            "type": "boolean",
+            "title": "Recording notice",
+            "description": "The greeting says when the call is recorded.",
+            "default": true
+          },
+          "sayOwner": {
+            "type": "boolean",
+            "title": "Say your name",
+            "description": "People who call the number hear whose assistant it is. /telnyx incoming also changes it on Telnyx.",
+            "default": false
+          },
+          "baseUrl": {
+            "type": "string",
+            "title": "API address",
+            "description": "https, or http on localhost.",
+            "default": "https://api.telnyx.com/v2"
+          }
+        }
+      }
+    }
+  ]
+}
