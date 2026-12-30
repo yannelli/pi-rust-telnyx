@@ -39,6 +39,26 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
     lines
 }
 
+/// Wraps plain text after a mark such as `1. `, and styles each line. Later lines start under the
+/// text.
+pub fn wrap_after(
+    mark: &str,
+    text: &str,
+    width: usize,
+    style: impl Fn(&str) -> String,
+) -> Vec<String> {
+    let indent = visible_width(mark);
+    let blank = " ".repeat(indent);
+    wrap(text, width.saturating_sub(indent).max(1))
+        .iter()
+        .enumerate()
+        .map(|(index, line)| {
+            let start = if index == 0 { mark } else { &blank };
+            format!("{start}{}", style(line))
+        })
+        .collect()
+}
+
 pub fn pad(text: &str, width: usize) -> String {
     let gap = width.saturating_sub(visible_width(text));
     format!("{text}{}", " ".repeat(gap))
@@ -157,6 +177,17 @@ mod tests {
     fn wraps_words_to_the_width() {
         assert_eq!(wrap("one two three four", 9), ["one two", "three", "four"]);
         assert_eq!(wrap("a\n\nb", 10), ["a", "", "b"]);
+    }
+
+    #[test]
+    fn wraps_under_the_text_after_a_mark() {
+        assert_eq!(
+            wrap_after("1. ", "one two three", 10, bold),
+            [
+                format!("1. {}", bold("one two")),
+                format!("   {}", bold("three"))
+            ]
+        );
     }
 
     #[test]

@@ -1,11 +1,13 @@
 //! What each step of the setup wizard shows.
 
+use pi_ext_sdk::style::visible_width;
+
 use super::{Page, Wizard};
 use crate::phone::format_number;
-use crate::setup::{API_KEYS_URL, BUY_NUMBER_URL, SIGN_UP_URL, SetupPlan, TaskState};
+use crate::setup::{API_KEYS_URL, BUY_NUMBER_URL, SIGN_UP_URL, SetupPlan, SetupTask, TaskState};
 use crate::ui::card::{Hint, bad, labelled, ok, spinner};
 use crate::ui::paint::{Paint, Tone};
-use crate::ui::text::{link, wrap};
+use crate::ui::text::{link, wrap, wrap_after};
 
 impl Wizard {
     pub(super) fn page_title(&self) -> &'static str {
@@ -60,10 +62,8 @@ impl Wizard {
         }
         if let Some(error) = &self.error {
             lines.push(String::new());
-            for (index, line) in wrap(error, width - 2).iter().enumerate() {
-                let mark = if index == 0 { bad(paint) } else { " ".into() };
-                lines.push(format!("{mark} {}", paint.error(line)));
-            }
+            let mark = format!("{} ", bad(paint));
+            lines.extend(wrap_after(&mark, error, width, |line| paint.error(line)));
         }
         lines
     }
@@ -88,14 +88,12 @@ impl Wizard {
                 lines.extend(self.agents.draw(paint, width));
                 if let Some(note) = &self.takeover {
                     lines.push(String::new());
-                    for (index, line) in wrap(note, width - 2).iter().enumerate() {
-                        let mark = if index == 0 {
-                            paint.warning("!")
-                        } else {
-                            " ".into()
-                        };
-                        lines.push(format!("{mark} {line}"));
-                    }
+                    lines.extend(wrap_after(
+                        &format!("{} ", paint.warning("!")),
+                        note,
+                        width,
+                        str::to_owned,
+                    ));
                 }
                 lines
             }
@@ -107,7 +105,7 @@ impl Wizard {
             Page::Apply => self
                 .plan
                 .as_ref()
-                .map_or_else(Vec::new, |plan| self.task_lines(plan, paint)),
+                .map_or_else(Vec::new, |plan| self.task_lines(plan, paint, width)),
             Page::Done => self
                 .plan
                 .as_ref()
@@ -153,25 +151,29 @@ impl Wizard {
         lines
     }
 
-    fn task_lines(&self, plan: &SetupPlan, paint: &Paint) -> Vec<String> {
-        let line = |task: crate::setup::SetupTask| {
+    fn task_lines(&self, plan: &SetupPlan, paint: &Paint, width: usize) -> Vec<String> {
+        let lines = |task: SetupTask| {
             let mut states = self.tasks.iter();
             let state = states
                 .find(|(id, _)| *id == task.id)
                 .map(|(_, state)| state);
-            let label = task.label;
-            match state {
-                None => format!("  {} {}", paint.dim("○"), paint.muted(&label)),
-                Some(TaskState::Running) => format!("  {} {label}", spinner(paint, self.tick)),
-                Some(TaskState::Done) => format!("  {} {label}", ok(paint)),
-                Some(TaskState::Failed) => format!("  {} {label}", bad(paint)),
-                Some(TaskState::Skipped) => {
-                    let note = paint.muted("· not set, try again under Incoming calls");
-                    format!("  {} {label} {note}", paint.warning("!"))
-                }
+            let mark = match state {
+                None => paint.dim("○"),
+                Some(TaskState::Running) => spinner(paint, self.tick),
+                Some(TaskState::Done) => ok(paint),
+                Some(TaskState::Failed) => bad(paint),
+                Some(TaskState::Skipped) => paint.warning("!"),
+            };
+            let mut label = task.label;
+            if state == Some(&TaskState::Skipped) {
+                label.push_str(" · not set, try again under Incoming calls");
             }
+            wrap_after(&format!("  {mark} "), &label, width, |line| match state {
+                None => paint.muted(line),
+                Some(_) => line.to_owned(),
+            })
         };
-        plan.tasks().into_iter().map(line).collect()
+        plan.tasks().into_iter().flat_map(lines).collect()
     }
 }
 
@@ -190,7 +192,13 @@ fn welcome(paint: &Paint, width: usize) -> Vec<String> {
             BUY_NUMBER_URL,
         ),
     ] {
-        lines.push(format!("  • {what:23} {}", paint.accent(&link(text, url))));
+        let link = paint.accent(&link(text, url));
+        let row = format!("  • {what:23} {link}");
+        if visible_width(&row) <= width {
+            lines.push(row);
+        } else {
+            lines.extend([format!("  • {what}"), format!("    {link}")]);
+        }
     }
     lines.push(String::new());
     let note = "Setup takes about two minutes. Nothing changes in your Telnyx account until you confirm the review.";
@@ -215,7 +223,12 @@ fn review(plan: &SetupPlan, paint: &Paint, width: usize) -> Vec<String> {
     ];
     for (index, task) in plan.tasks().into_iter().enumerate() {
         let number = paint.accent(&format!("{}.", index + 1));
-        lines.push(format!("  {number} {}", task.label));
+        lines.extend(wrap_after(
+            &format!("  {number} "),
+            &task.label,
+            width,
+            str::to_owned,
+        ));
         if let Some(note) = task.note {
             let note = wrap(&note, width.saturating_sub(7));
             lines.extend(
@@ -245,7 +258,12 @@ fn done(plan: &SetupPlan, paint: &Paint, width: usize) -> Vec<String> {
         "\"Run the tests and call me if anything fails.\"",
         "\"Call me with a TLDR when the deploy is done.\"",
     ] {
-        lines.push(format!("  {}", paint.italic(example)));
+        let example = wrap(example, width.saturating_sub(2));
+        lines.extend(
+            example
+                .iter()
+                .map(|line| format!("  {}", paint.italic(line))),
+        );
     }
     lines
 }
