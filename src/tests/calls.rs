@@ -218,7 +218,8 @@ async fn losing_track_of_a_call_says_where_its_transcript_is() {
     };
     let mut pi = Pi::tui(world).await;
     let error = pi.tool("phone_call", brief()).await.unwrap_err();
-    assert!(error.contains("The call may still be running."), "{error}");
+    let next = "run /telnyx setup. The call may still be running.";
+    assert!(error.contains(next), "{error}");
     assert!(error.contains("(call id v3:call)"), "{error}");
 }
 

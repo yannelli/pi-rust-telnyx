@@ -8,7 +8,7 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::task::JoinHandle;
 
-use super::support::assistant_json;
+use super::support::{assistant_json, client};
 use crate::config::{ApiKey, KeySource};
 use crate::json::Object;
 use crate::telnyx::Telnyx;
@@ -299,7 +299,7 @@ impl MockTelnyx {
 
     pub fn client(&self) -> Telnyx {
         let key = ApiKey::new(KEY, KeySource::File);
-        Telnyx::new(reqwest::Client::new(), &key, &self.base_url)
+        Telnyx::new(client(), &key, &self.base_url)
     }
 }
 

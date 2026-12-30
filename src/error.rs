@@ -47,6 +47,16 @@ impl Error {
         self
     }
 
+    /// The message with a period, for text that goes on after it.
+    pub fn sentence(&self) -> String {
+        let end = if self.message.ends_with(['.', '!', '?']) {
+            ""
+        } else {
+            "."
+        };
+        format!("{}{end}", self.message)
+    }
+
     /// Telnyx refused the request itself. The key and the network are fine.
     pub fn is_refusal(&self) -> bool {
         matches!(self.cause, Cause::Status(400..=499)) && self.cause != Cause::Status(401)

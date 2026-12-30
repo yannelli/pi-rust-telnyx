@@ -231,7 +231,7 @@ fn provider_model_picker(flow: &Arc<Flow>, base_url: String, key: ModelKey) -> P
             if is_stored {
                 "Telnyx holds this key, so pi cannot list the models. Type the model's id.".into()
             } else {
-                format!("{error} You can still type the model's id.")
+                format!("{} You can still type the model's id.", error.sentence())
             }
         },
     )

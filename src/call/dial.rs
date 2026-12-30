@@ -179,7 +179,10 @@ async fn prepare(ready: &Ready) -> Result<Prepared> {
     let ask_warning = set_ask_tool(&ready.telnyx, &assistant, ready.config.ask_pi)
         .await
         .err()
-        .map(|error| format!("The voice agent could not ask pi questions on this call: {error}"));
+        .map(|error| {
+            let reason = error.sentence();
+            format!("The voice agent could not ask pi questions on this call: {reason}")
+        });
     Ok(Prepared {
         recorded: assistant.records_calls(),
         limit_warning,
@@ -217,8 +220,9 @@ async fn sync_time_limit(ready: &Ready, assistant: &Assistant) -> Option<String>
         .err()?;
     too_short.then(|| {
         format!(
-            "Telnyx ends this call after {} minutes: {error}",
-            (stored / 60.0).round()
+            "Telnyx ends this call after {} minutes: {}",
+            (stored / 60.0).round(),
+            error.sentence()
         )
     })
 }

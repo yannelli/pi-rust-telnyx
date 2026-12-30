@@ -1,12 +1,28 @@
 //! Fixtures that the unit tests share.
 
-use std::sync::mpsc;
+use std::sync::{Arc, mpsc};
 
 use pi_ext_sdk::{Key, KeyInput, style};
+use reqwest::dns::{Name, Resolve, Resolving};
 use serde_json::{Value, json};
 
 use crate::call::CallRecord;
 use crate::telnyx::Assistant;
+
+/// Looks up no names, so a test reaches this machine and nothing else.
+struct NoNames;
+
+impl Resolve for NoNames {
+    fn resolve(&self, name: Name) -> Resolving {
+        let error = format!("tests do not look up {}", name.as_str());
+        Box::pin(async move { Err(error.into()) })
+    }
+}
+
+pub fn client() -> reqwest::Client {
+    let client = reqwest::Client::builder().no_proxy();
+    client.dns_resolver(Arc::new(NoNames)).build().unwrap()
+}
 
 /// Stops paused time while a request runs. Otherwise it jumps to the next timer, such as the timeout
 /// of that request, whenever the test waits for the network.

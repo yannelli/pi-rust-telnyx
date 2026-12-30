@@ -73,7 +73,6 @@ async fn a_model_of_another_company_needs_its_key() {
     assert_eq!(saves(&pi), [body]);
 }
 
-/// The models come from a provider that this mock plays, under a URL that Telnyx could reach.
 #[tokio::test(start_paused = true)]
 async fn a_pasted_key_is_stored_on_telnyx_and_never_shown() {
     let mut pi = open(world()).await;
@@ -84,7 +83,7 @@ async fn a_pasted_key_is_stored_on_telnyx_and_never_shown() {
     pi.press(&["http://localhost/v1", "enter"]).await;
     pi.screen("Use https. The API key travels with every request.")
         .await;
-    // Nothing answers at this address, so the list fails and the id is typed.
+    // Tests look up no names, so the list fails and the id is typed.
     pi.press(&["ctrl+u", "https://models.invalid/v1/", "enter"])
         .await;
     pi.screen("Stored in Telnyx").await;
@@ -95,7 +94,8 @@ async fn a_pasted_key_is_stored_on_telnyx_and_never_shown() {
     assert!(!screen.contains("sk-or"), "{screen}");
     pi.press(&["enter"]).await;
     pi.screen("models.invalid model").await;
-    pi.screen("You can still type the model's id.").await;
+    let screen = pi.screen("look up models.invalid. You can still").await;
+    assert!(screen.contains("Could not reach models.invalid"));
     pi.press(&["x/fast"]).await;
     pi.screen("▸ Use \"x/fast\"").await;
     pi.press(&["enter"]).await;

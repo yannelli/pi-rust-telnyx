@@ -175,7 +175,7 @@ fn a_pasted_key_stays_out_of_debug_output() {
 
 mod with_telnyx {
     use super::*;
-    use crate::tests::support::assistant;
+    use crate::tests::support::{assistant, client};
     use crate::tests::telnyx::{MockTelnyx, World, fail};
 
     #[tokio::test]
@@ -241,7 +241,7 @@ mod with_telnyx {
             ..World::default()
         })
         .await;
-        let client = reqwest::Client::new();
+        let client = client();
         let key = NewKey::new("bad");
         let list = async |key| {
             let models = provider_models(&client, &mock.base_url, key).await;

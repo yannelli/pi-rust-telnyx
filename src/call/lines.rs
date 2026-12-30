@@ -291,9 +291,9 @@ fn tell_user(host: &Host, line: &Line, event: &LineEvent) {
 /// What to say when following a call failed. The call itself may still be running.
 pub(super) fn lost_track(error: &Error, record: &CallRecord) -> String {
     let doing = format!("following the call to {}", record.who());
+    let failure = Error::new(explain_failure(error, &doing)).sentence();
     format!(
-        "{} The call may still be running. Its transcript is in the Telnyx portal under AI Assistants, Conversations (call id {}).",
-        explain_failure(error, &doing),
+        "{failure} The call may still be running. Its transcript is in the Telnyx portal under AI Assistants, Conversations (call id {}).",
         record.call_id
     )
 }

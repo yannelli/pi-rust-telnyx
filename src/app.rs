@@ -56,7 +56,11 @@ impl App {
 
     /// One client for every request, made for the first one.
     pub fn client(&self) -> &reqwest::Client {
-        self.client.get_or_init(reqwest::Client::new)
+        #[cfg(not(test))]
+        let new = reqwest::Client::new;
+        #[cfg(test)]
+        let new = crate::tests::support::client;
+        self.client.get_or_init(new)
     }
 
     pub fn paths(&self, host: &Host) -> Paths {

@@ -5,6 +5,7 @@ use std::time::Duration;
 use serde_json::json;
 use tokio::net::TcpListener;
 
+use super::support::client;
 use super::telnyx::{KEY, MockTelnyx, World, data, fail, ok};
 use crate::call::Claims;
 use crate::config::{ApiKey, KeySource};
@@ -107,7 +108,7 @@ async fn the_key_stays_out_of_errors_and_debug_output() {
 #[tokio::test]
 async fn a_network_failure_and_a_timeout_can_be_retried() {
     let key = ApiKey::new(KEY, KeySource::File);
-    let telnyx = |url: &str| Telnyx::new(reqwest::Client::new(), &key, url);
+    let telnyx = |url: &str| Telnyx::new(client(), &key, url);
 
     let closed = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", closed.local_addr().unwrap());
