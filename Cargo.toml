@@ -1,0 +1,45 @@
+[package]
+name = "pi-rust-telnyx"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Phone calls for the pi-rust coding agent, through Telnyx"
+license = "MIT"
+repository = "https://github.com/yannelli/pi-rust-telnyx"
+readme = "README.md"
+publish = false
+
+[[bin]]
+name = "pi-rust-telnyx"
+path = "src/main.rs"
+
+[lib]
+name = "pi_rust_telnyx"
+path = "src/lib.rs"
+doctest = false
+
+[dependencies]
+pi-ext-sdk = { git = "https://github.com/yannelli/pi-rust-extensions", tag = "v0.5.54" }
+base64 = "0.22.1"
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+
+[dev-dependencies]
+pi-ext-sdk = { git = "https://github.com/yannelli/pi-rust-extensions", tag = "v0.5.54", features = ["test-util"] }
+tempfile = "3.27.0"
+tokio = { version = "1", features = ["io-util", "net", "test-util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
