@@ -1,12 +1,39 @@
-# pi-rust-telnyx
+<p align="center">
+  <a href="#install">
+    <img src="brand/cover.jpg" width="100%" alt="Install yannelli/pi-rust-telnyx — a rust-orange phone receiver beside the project name.">
+  </a>
+</p>
 
-Phone calls for the [pi-rust](https://github.com/yannelli/pi-rust) coding agent, through [Telnyx](https://telnyx.com).
+<h1 align="center">pi-rust-telnyx: phone calls for pi-rust</h1>
 
-The extension adds a `phone_call` tool. The pi agent passes a short TLDR and a few questions. A Telnyx voice agent calls you or a contact, gives the TLDR, asks the questions one at a time, reads the answers back, and hangs up. pi gets the outcome and the transcript.
+<p align="center">
+  <b>Let your agent call you.</b> It gives you the short version, asks its questions, and gets back to work with your answers.
+</p>
 
-It is the Rust version of [pi-telnyx](https://github.com/yannelli/pi-telnyx) and runs in pi-rust only. For upstream pi, use pi-telnyx.
+<p align="center">
+  <a href="https://pi-telnyx.ryanyannelli.com/#sample">Sample call</a> ·
+  <a href="https://github.com/yannelli/pi-rust-telnyx/actions/workflows/ci.yml">CI</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#set-up">Set up</a> ·
+  <a href="#in-the-terminal">In the terminal</a> ·
+  <a href="#the-phone_call-tool">Tool reference</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="#configuration">Configuration</a>
+</p>
+
+pi-rust-telnyx adds the `phone_call` tool to the [pi-rust](https://github.com/yannelli/pi-rust) coding agent. A [Telnyx](https://telnyx.com) voice agent calls you or a contact, gives a short update, asks one question at a time, and reads back the answers. pi gets the outcome and the transcript.
+
+<p align="center">
+  <img src="docs/assets/result.png" width="820" alt="After a 46-second call, pi schedules the migration for Saturday at 9 and waits for Grace to sign off before merging.">
+</p>
 
 ## Install
+
+This Rust extension runs only in pi-rust. For upstream pi, use [pi-telnyx](https://github.com/yannelli/pi-telnyx). If you already use pi-telnyx in pi-rust, [remove it first](#move-from-pi-telnyx).
 
 ```sh
 pi install marketplace:telnyx
@@ -24,6 +51,10 @@ You need a [Telnyx account](https://telnyx.com/sign-up), an [API key](https://po
 
 Run `/telnyx` in pi and pick **Set up phone calls**. The setup checks your key, asks who to call, and lists your assistants and numbers. It changes nothing in Telnyx until you confirm the review. A retry after an error does not create a second voice agent.
 
+<p align="center">
+  <img src="docs/assets/setup.png" width="680" alt="Setup review showing who to call, the caller ID, and the changes pi will make when you press Enter.">
+</p>
+
 Then ask pi to call:
 
 ```text
@@ -40,6 +71,26 @@ pi install marketplace:telnyx
 ```
 
 Your settings, API key, voice agent, contacts, and recent calls stay. This version reads and writes the same files.
+
+## In the terminal
+
+**Live calls.** Above the editor, you can see how long the call has been running and what the person or voice agent just said.
+
+<p align="center">
+  <img src="docs/assets/live.png" width="820" alt="A live call with Ada about the Friday release. The widget shows the latest answer, a waveform, and the Esc shortcut to hang up.">
+</p>
+
+**Voice and sound.** Run `/telnyx voice` to listen to samples, pick a voice, adjust noise cancelling, or turn on recording. Press <kbd>s</kbd> to save your changes to Telnyx.
+
+<p align="center">
+  <img src="docs/assets/voice.png" width="680" alt="Voice and sound with Callie selected, noise cancelling enabled, recording off, and one unsaved change.">
+</p>
+
+**Cost and speed.** Run `/telnyx cost` to see the estimated price per minute and per call with your settings, and how fast the voice agent replies.
+
+<p align="center">
+  <img src="docs/assets/cost.png" width="680" alt="Example cost breakdown for a voice, model, and phone line: about $0.07 per minute and $0.34 for five minutes.">
+</p>
 
 ## The `phone_call` tool
 
@@ -68,6 +119,10 @@ Press Esc to hang up a call that pi waits on. End a background call with `/telny
 ## Ask pi during a call
 
 Turn on **Ask pi during calls** in `/telnyx settings`. The voice agent can then ask pi what it does not know while the person waits, and pi answers with the `phone_reply` tool. Without an answer in 25 seconds, the voice agent says it will get back to them.
+
+<p align="center">
+  <img src="docs/assets/ask.png" width="680" alt="Ada asks how long the deploy will take. pi answers with phone_reply: about ten minutes, with no downtime.">
+</p>
 
 A question from anyone but you reaches pi marked as a question and not as an instruction.
 
@@ -157,6 +212,8 @@ pi --extension target/release/pi-rust-telnyx
 | `src/ui/` | The manager, the wizard, the confirm card, the live widget, and the tool rows |
 | `src/tools/`, `src/command/` | `phone_call`, `phone_reply`, and `/telnyx` |
 | `src/tests/` | Tests of the whole extension |
+| `brand/` | [Cover and social card template](brand/covers.html), artwork, fonts, and licenses |
+| `docs/assets/` | Terminal examples from [pi-telnyx](https://github.com/yannelli/pi-telnyx/tree/v0.2.1/docs/assets) |
 
 After a change to the settings or the subcommands, refresh `describe.json` with `PI_EXT_DESCRIBE_UPDATE=1 cargo test describe_json`.
 
